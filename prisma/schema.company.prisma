@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated/company"
+
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("COMPANY_DATABASE_URL")
+}
+
+
+model Store {
+  id        String   @id
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  categories Category[]
+  products  Product[]
+ 
+}
+
+model Product {
+  id        String   @id @default(uuid())
+  name      String
+  sku       String   @unique
+  price     Float
+  stock     Int
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id])
+  createdBy String?  // userId from Global DB
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  name      String
+  sku       String   @unique
+  stock     Int
+  storeId   String
+  store     Store    @relation(fields: [storeId], references: [id])
+  createdBy String?  // userId from Global DB
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Order {
+   id        String   @id @default(uuid())
+  name      String
+  @@map("orders")
+}
+

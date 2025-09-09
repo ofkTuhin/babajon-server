@@ -1,0 +1,346 @@
+openapi: 3.0.3
+info:
+  title: User API
+  version: 1.0.0
+  description: API for managing users
+
+servers:
+  - url: http://localhost:5000/api/v1/user
+    description: Local server
+
+tags:
+  - name: User
+    description: Endpoints for managing users
+
+paths:
+  /:
+    post:
+      summary: Create a new user
+      tags: [User]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                firstName:
+                  type: string
+                  example: 'John'
+                lastName:
+                  type: string
+                  example: 'Doe'
+                email:
+                  type: string
+                  example: 'john.doe@example.com'
+                phone:
+                  type: string
+                  example: '1234567890'
+                password:
+                  type: string
+                  example: 'password123'
+                role_id:
+                  type: string
+                  example: 'a1234567-b89c-12d3-e456-426614174000'
+                status:
+                  type: boolean
+                  example: true
+                userType:
+                  type: string
+                  enum: [super_admin, company_admin, store_admin]
+                  example: 'company_admin'
+              required:
+                - firstName
+                - lastName
+                - email
+                - phone
+                - password
+                - role_id
+                - userType
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: Bad Request (validation error)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    get:
+      summary: Get all users
+      tags: [User]
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 10
+      responses:
+        '200':
+          description: Users retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusCode:
+                    type: integer
+                    example: 200
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'Users retrieved successfully'
+                  meta:
+                    type: object
+                    properties:
+                      page:
+                        type: integer
+                        example: 1
+                      limit:
+                        type: integer
+                        example: 10
+                      total:
+                        type: integer
+                        example: 100
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /{id}:
+    get:
+      summary: Get a user by ID
+      tags: [User]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: User retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    patch:
+      summary: Update a user by ID
+      tags: [User]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                firstName:
+                  type: string
+                  example: 'Jane'
+                lastName:
+                  type: string
+                  example: 'Smith'
+                email:
+                  type: string
+                  example: 'jane.smith@example.com'
+                phone:
+                  type: string
+                  example: '0987654321'
+                password:
+                  type: string
+                  example: 'newpassword123'
+                role_id:
+                  type: string
+                  example: 'a1234567-b89c-12d3-e456-426614174000'
+                status:
+                  type: boolean
+                  example: true
+                userType:
+                  type: string
+                  enum: [super_admin, company_admin, store_admin]
+                  example: 'store_admin'
+      responses:
+        '200':
+          description: User updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: Bad Request (validation error)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      summary: Delete a user by ID
+      tags: [User]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: User deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusCode:
+                    type: integer
+                    example: 200
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'User deleted successfully'
+                  data:
+                    $ref: '#/components/schemas/User'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 'b1234567-c89d-23e4-f567-526614174111'
+        firstName:
+          type: string
+          example: 'John'
+        lastName:
+          type: string
+          example: 'Doe'
+        email:
+          type: string
+          format: email
+          example: 'john.doe@example.com'
+        phone:
+          type: string
+          example: '1234567890'
+        status:
+          type: boolean
+          example: true
+        role_id:
+          type: string
+          format: uuid
+          example: 'a1234567-b89c-12d3-e456-426614174000'
+        userType:
+          type: string
+          enum: [super_admin, company_admin, store_admin]
+          example: 'company_admin'
+        role:
+          type: object
+          properties:
+            name:
+              type: string
+              example: 'Admin'
+
+    UserResponse:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          example: 201
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: 'User created successfully'
+        data:
+          $ref: '#/components/schemas/User'
+
+    Error:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          example: 400
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: 'Invalid request data'
+        error:
+          type: string
+          example: 'ValidationError'

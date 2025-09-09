@@ -1,0 +1,311 @@
+openapi: 3.0.3
+info:
+  title: Role API
+  version: 1.0.0
+  description: API for managing roles and their associated permissions
+
+servers:
+  - url: http://localhost:5000/api/v1/role
+    description: Local server
+
+tags:
+  - name: Role
+    description: Endpoints for managing roles
+
+paths:
+  /:
+    post:
+      summary: Create a new role
+      tags: [Role]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: 'Admin'
+                description:
+                  type: string
+                  example: 'Administrator with full access'
+                status:
+                  type: boolean
+                  example: true
+                permission_ids:
+                  type: array
+                  items:
+                    type: string
+                    example: '817cf646-b22a-408e-b657-3768012e5bb6'
+              required:
+                - name
+      responses:
+        '201':
+          description: Role created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleResponse'
+        '400':
+          description: Bad Request (validation error)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    get:
+      summary: Get all roles
+      tags: [Role]
+      responses:
+        '200':
+          description: Roles retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusCode:
+                    type: integer
+                    example: 200
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'Roles retrieved successfully'
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Role'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /{id}:
+    get:
+      summary: Get a role by ID
+      tags: [Role]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Role retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleResponse'
+        '404':
+          description: Role not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    patch:
+      summary: Update a role by ID
+      tags: [Role]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: 'Editor'
+                description:
+                  type: string
+                  example: 'Editor role with limited access'
+                status:
+                  type: boolean
+                  example: true
+                permission_ids:
+                  type: array
+                  items:
+                    type: string
+                    example: '817cf646-b22a-408e-b657-3768012e5bb6'
+      responses:
+        '200':
+          description: Role updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleResponse'
+        '400':
+          description: Bad Request (validation error)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Role not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      summary: Delete a role by ID
+      tags: [Role]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Role deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusCode:
+                    type: integer
+                    example: 200
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'Role deleted successfully'
+        '404':
+          description: Role not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Role:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 'a1234567-b89c-12d3-e456-426614174000'
+        name:
+          type: string
+          example: 'Admin'
+        description:
+          type: string
+          example: 'Administrator with full access'
+        status:
+          type: boolean
+          example: true
+        createdAt:
+          type: string
+          format: date-time
+          example: '2025-01-10T12:34:56.000Z'
+        updatedAt:
+          type: string
+          format: date-time
+          example: '2025-01-10T13:00:00.000Z'
+        users:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        rolePermissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/RolePermission'
+
+    RoleResponse:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          example: 201
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: 'Role created successfully'
+        data:
+          $ref: '#/components/schemas/Role'
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+
+    RolePermission:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        roleId:
+          type: string
+          format: uuid
+        permissionId:
+          type: string
+          format: uuid
+
+    Error:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          example: 400
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: 'Invalid request data'
+        error:
+          type: string
+          example: 'ValidationError'

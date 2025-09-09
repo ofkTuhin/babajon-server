@@ -1,0 +1,280 @@
+openapi: 3.0.3
+info:
+  title: Permission API
+  version: 1.0.0
+  description: API for managing permissions assigned to modules and roles
+
+servers:
+  - url: http://localhost:5000/api/permission
+    description: Local server
+
+tags:
+  - name: Permission
+    description: Endpoints for managing permissions
+
+paths:
+  /:
+    post:
+      summary: Create a new permission
+      tags: [Permission]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  example: 'product:create'
+                module_id:
+                  type: string
+                  format: uuid
+                  example: '2c6f9c20-0c15-4d85-9e18-daa2bcd4e051'
+              required:
+                - action
+                - module_id
+      responses:
+        '201':
+          description: Permission created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PermissionResponse'
+        '400':
+          description: Bad Request (validation error)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    get:
+      summary: Get all permissions
+      tags: [Permission]
+      responses:
+        '200':
+          description: Permissions retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusCode:
+                    type: integer
+                    example: 200
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'Permissions retrieved successfully'
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Permission'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /{id}:
+    get:
+      summary: Get a permission by ID
+      tags: [Permission]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Permission retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PermissionResponse'
+        '404':
+          description: Permission not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    patch:
+      summary: Update a permission by ID
+      tags: [Permission]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  example: 'product:update'
+                module_id:
+                  type: string
+                  format: uuid
+      responses:
+        '200':
+          description: Permission updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PermissionResponse'
+        '400':
+          description: Bad Request (validation error)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Permission not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      summary: Delete a permission by ID
+      tags: [Permission]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Permission deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusCode:
+                    type: integer
+                    example: 200
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 'Permission deleted successfully'
+        '404':
+          description: Permission not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Permission:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: '7e8c3c4f-baf5-4e2e-802f-1d0d4b1a4c9f'
+        action:
+          type: string
+          example: 'product:create'
+        module_id:
+          type: string
+          format: uuid
+          example: '2c6f9c20-0c15-4d85-9e18-daa2bcd4e051'
+        createdAt:
+          type: string
+          format: date-time
+          example: '2025-01-10T12:34:56.000Z'
+        updatedAt:
+          type: string
+          format: date-time
+          example: '2025-01-10T13:00:00.000Z'
+        rolePermissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/RolePermission'
+
+    PermissionResponse:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          example: 200
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: 'Permission created successfully'
+        data:
+          $ref: '#/components/schemas/Permission'
+
+    RolePermission:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: '99f5eeb7-87f0-4bc5-9a8c-82f3645ddc52'
+        roleId:
+          type: string
+          format: uuid
+        permissionId:
+          type: string
+          format: uuid
+
+    Error:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          example: 400
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: 'Invalid request data'
+        error:
+          type: string
+          example: 'ValidationError'
